@@ -2213,6 +2213,12 @@ private theorem sixAllChecks : sixRangeChecks 0 16384 :=
 private theorem sixRadialCheck (x : ℕ) (hx : x < 16384) : radialCheckSix x = true :=
   List.all_eq_true.mp sixAllChecks x (List.mem_range'.mpr ⟨x, hx, by simp⟩)
 
+private theorem matchingPolynomial_negate_coeff (s : ℕ → ℤ) (K n : ℕ) :
+    (matchingPolynomial (fun i => -s i) K).coeff n =
+      (-1 : ℤ) ^ n * (matchingPolynomial s K).coeff n := by
+  unfold matchingPolynomial
+  exact signed_coeff_negate s (2 ^ K - 1) n
+
 private theorem quadraticFalseAtSix (s : ℕ → ℤ)
     (hs : EdgeSigns s 6) (hl : ModFourLabel s 6 false true false)
     (hd : (matchingPolynomial s 6).natDegree ≤ 3) :
@@ -2232,7 +2238,7 @@ private theorem quadraticFalseAtSix (s : ℕ → ℤ)
     have hz := core (fun i => -s i) hs' (mod_four_label_negate hl) hd' (by simp [hn])
     have signCoeffEq : (matchingPolynomial (fun i => -s i) 6).coeff 3 =
         (-1 : ℤ)^3 * (matchingPolynomial s 6).coeff 3 :=
-      signed_coeff_negate s (2^6-1) 3
+      matchingPolynomial_negate_coeff s 6 3
     exact (mul_eq_zero.mp (signCoeffEq.symm.trans hz)).resolve_left (by norm_num)
 
 private theorem degreeThreeExclusionLarge (s : ℕ → ℤ) (K : ℕ) (hK : 7 ≤ K)
