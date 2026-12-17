@@ -2230,10 +2230,10 @@ private theorem quadraticFalseAtSix (s : ℕ → ℤ)
     have hd' : (matchingPolynomial (fun i => -s i) 6).natDegree ≤ 3 :=
       (matchingPolynomial_negate_degree s 6).trans_le hd
     have hz := core (fun i => -s i) hs' (mod_four_label_negate hl) hd' (by simp [hn])
-    unfold matchingPolynomial at hz ⊢
-    rw [signed_coeff_negate] at hz
-    norm_num at hz
-    exact hz
+    have signCoeffEq : (matchingPolynomial (fun i => -s i) 6).coeff 3 =
+        (-1 : ℤ)^3 * (matchingPolynomial s 6).coeff 3 :=
+      signed_coeff_negate s (2^6-1) 3
+    exact (mul_eq_zero.mp (signCoeffEq.symm.trans hz)).resolve_left (by norm_num)
 
 private theorem degreeThreeExclusionLarge (s : ℕ → ℤ) (K : ℕ) (hK : 7 ≤ K)
     (hs : EdgeSigns s K) (hl : ModFourLabel s K false true false) :
